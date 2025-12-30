@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Dev_Portfolio.exe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-green': '#39ff14',
+                        'circuit-blue': '#00f3ff',
+                        'dark-bg': '#0a0a0a',
+                        'card-bg': '#111',
+                    }
+                }
+            }
+        }
+    </script>
+
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Three.js for AI Face Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font for Dot Matrix Effect -->
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+</head>
+
+<!-- HUD Frame Corners -->
+<div class="frame-corners"></div>
+
+<!-- Preloader -->
+<div id="preloader" class="fixed inset-0 z-[999] bg-dark-bg flex flex-col items-center justify-center overflow-hidden">
+    <!-- Floating Binary Background (CSS Generated) -->
+    <div id="binary-bg" class="absolute inset-0 z-[-1] opacity-30 pointer-events-none"></div>
+
+    <!-- Hero Section / Top Loader Bar (Segmented style) -->
+    <div class="fixed top-0 left-0 w-full h-6 z-[1000] bg-black border-b border-gray-900">
+        <!-- Unfilled Track (Dim segments) -->
+        <div class="absolute inset-0 w-full h-full opacity-20"
+            style="background: repeating-linear-gradient(90deg, #39ff14 0px, #39ff14 4px, transparent 4px, transparent 8px);">
+        </div>
+
+        <!-- Filled Track (Bright segments) -->
+        <div id="loader-bar"
+            class="absolute left-0 top-0 h-full bg-transparent w-0 transition-all duration-75 ease-out shadow-[0_0_15px_#39ff14]"
+            style="background: repeating-linear-gradient(90deg, #39ff14 0px, #39ff14 4px, transparent 4px, transparent 8px); border-right: 1px solid white;">
+        </div>
+    </div>
+
+    <!-- Centered Body Part Number -->
+    <div class="relative z-10 flex flex-col items-center justify-center">
+        <span id="loader-percentage" class="text-neon-green font-bold text-8xl md:text-9xl tracking-widest opacity-90"
+            style="font-family: 'DotGothic16', sans-serif;">0%</span>
+
+        <div class="mt-4 text-xs text-circuit-blue font-mono tracking-[0.5em] animate-pulse">
+            INITIALIZING...
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Main Content Wrapper -->
+<div id="main-content" class="opacity-0 transition-opacity duration-1000">
+
+    <!-- CRT Scanline Overlay -->
+    <div class="scanline"></div>
+
+    <!-- Binary Rain Global Background -->
+    <canvas id="binary-canvas" class="fixed inset-0 w-full h-full opacity-20 pointer-events-none z-0"></canvas>
+
+    <!-- Navigation / System Tray -->
+    <nav class="fixed top-0 w-full z-50 bg-black/80 border-b border-neon-green/30 backdrop-blur-md font-mono">
+        <div
+            class="p-2 flex justify-between items-center text-[10px] md:text-xs whitespace-nowrap overflow-x-auto safe-p">
+            <div class="flex items-center gap-2 md:gap-4 pl-1 md:pl-4">
+                <span
+                    class="text-circuit-blue chromatic-hover cursor-pointer tracking-wider font-bold">SYS://ROOT/USER/RAJ</span>
+                <span class="hidden md:inline-flex items-center gap-2 px-2 border-l border-white/10 text-gray-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse"></span>
+                    LIVE_FEED
+                </span>
+            </div>
+            <div class="flex items-center gap-2 md:gap-6 md:pr-4">
+                <div class="hidden lg:flex items-center gap-4 mr-4 text-[9px] text-gray-400">
+                    <span>CPU: <span id="cpu-load" class="text-neon-green">24%</span></span>
+                    <span>RAM: <span id="ram-usage" class="text-circuit-blue">1.2GB</span></span>
+                    <span>FPS: <span id="fps-counter" class="text-amber-500">60</span></span>
+                </div>
+                <a href="#about"
+                    class="shutdown-hover hover:text-circuit-blue hover:decoration-wavy underline-offset-4 transition-colors">[SPECS]</a>
+                <a href="#projects"
+                    class="shutdown-hover hover:text-circuit-blue hover:decoration-wavy underline-offset-4 transition-colors">[DRIVES]</a>
+                <a href="#contact"
+                    class="shutdown-hover hover:text-circuit-blue hover:decoration-wavy underline-offset-4 transition-colors">[I/O]</a>
+                <span id="system-clock" class="text-amber-500 animate-pulse ml-1 font-bold">00:00:00</span>
+            </div>
+        </div>
+        <!-- Device Info Bar -->
+        <div id="device-info"
+            class="px-3 pb-1 text-xs font-bold text-red-600 border-t border-gray-800/50 block tracking-wider drop-shadow-[0_0_5px_rgba(220,38,38,0.8)] font-mono">
+            <!-- JS will populate -->
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 md:px-8 pt-20 md:pt-24 pb-12 relative z-10">
+
+        <!-- Hero Section: Terminal -->
+        <section id="hero"
+            class="min-h-[80vh] flex flex-col justify-center items-start border-l-2 md:border-l-4 border-neon-green/50 pl-4 md:pl-8 ml-2 md:ml-4 mb-16 md:mb-24 relative hidden-section">
+
+            <!-- AI Face Animation Container -->
+            <!-- Mobile: Relative block above text | Desktop: Absolute background -->
+            <div id="ai-face-container"
+                class="relative md:absolute w-full md:inset-0 h-[450px] md:h-full z-0 opacity-70 mb-8 md:mb-0">
+            </div>
+
+            <div class="relative z-10 w-full flex flex-col md:flex-row items-center justify-between">
+                <div class="w-full md:w-1/2 md:pr-16">
+                    <h1 class="text-4xl sm:text-6xl md:text-8xl font-bold mb-4 glitch break-words shutdown-auto-only"
+                        data-text="HELLO_WORLD">
+                        HELLO_WORLD</h1>
+                    <div
+                        class="text-sm sm:text-xl md:text-2xl font-mono text-gray-300 mb-8 max-w-xl md:max-w-2xl bg-black/80 p-3 md:p-4 border border-circuit-blue/30 rounded backdrop-blur-sm shadow-lg shutdown-auto-only">
+                        <span class="text-neon-green break-all">root@dev:~$</span>
+                        <span id="typewriter" class="text-white break-words"></span><span class="cursor-blink">_</span>
+                    </div>
+
+                    <a href="#about"
+                        class="group relative px-8 py-3 bg-black/50 overflow-hidden rounded border border-neon-green text-neon-green font-bold hover:shadow-[0_0_20px_rgba(57,255,20,0.6)] transition-all inline-block">
+                        <span class="relative z-10 flex items-center gap-2">
+                            INITIATE_SYSTEM_OVERRIDE
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5 group-hover:translate-y-1 transition-transform" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </span>
+                        <div
+                            class="absolute inset-0 bg-neon-green/10 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left">
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Spacer for desktop layout balance -->
+                <div class="hidden md:block w-full md:w-1/2 h-[600px] pointer-events-none"></div>
+            </div>
+        </section>
+
+        <!-- About Section: System Specs -->
+        <section id="about" class="mb-24 md:mb-32 hidden-section">
+            <h2
+                class="text-2xl md:text-4xl text-circuit-blue mb-8 md:mb-12 border-b border-circuit-blue/30 pb-2 w-fit scroll-trigger-effect">
+                <span class="text-neon-green">></span> SYSTEM_SPECS
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-8 md:gap-12">
+                <!-- Hardware Info -->
+                <div class="circuit-border p-5 md:p-8 rounded bg-card-bg circuit-card border-shutdown-hover">
+                    <h3 class="text-xl md:text-2xl mb-4 md:mb-6 text-amber-500">HARDWARE_INFO</h3>
+                    <ul class="space-y-4 font-mono">
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">MODEL:</span>
+                            <span class="text-sm sm:text-base">Full_Stack_Dev_Mk_II</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">OS:</span>
+                            <span class="text-sm sm:text-base">Human_v2.4 (Caffeine_Ed)</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">UPTIME:</span>
+                            <span class="text-sm sm:text-base">5+ Years Experience</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">LOCATION:</span>
+                            <span class="text-sm sm:text-base">Localhost:3000</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">IPV4_ADDR:</span>
+                            <span class="text-circuit-blue text-sm sm:text-base">192.168.1.6</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-800 pb-2">
+                            <span class="text-gray-400 text-xs sm:text-sm">GATEWAY:</span>
+                            <span class="text-circuit-blue text-sm sm:text-base">192.168.1.1</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Skills / Resources -->
+                <div
+                    class="circuit-border p-5 md:p-8 rounded bg-card-bg border-shutdown-hover flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl md:text-2xl mb-4 md:mb-6 text-circuit-blue">RESOURCE_USAGE</h3>
+                        <div class="space-y-6">
+                            <!-- HTML/CSS -->
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>HTML5 / CSS3 / Tailwind</span>
+                                    <span class="text-xs text-circuit-blue">[95%]</span>
+                                </div>
+                                <div class="h-4 bg-gray-900 border border-gray-700 relative overflow-hidden">
+                                    <div class="skill-bar h-full bg-neon-green shadow-[0_0_10px_#39ff14] w-0 relative transition-all duration-1000 ease-out"
+                                        data-width="95%">
+                                        <div
+                                            class="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.3)_50%,transparent_75%)] bg-[length:10px_10px]">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- JavaScript -->
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>JavaScript (ES6+)</span>
+                                    <span class="text-xs text-circuit-blue">[90%]</span>
+                                </div>
+                                <div class="h-4 bg-gray-900 border border-gray-700 relative overflow-hidden">
+                                    <div class="skill-bar h-full bg-amber-500 shadow-[0_0_10px_#ffb000] w-0 relative transition-all duration-1000 ease-out"
+                                        data-width="90%">
+                                        <div
+                                            class="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.3)_50%,transparent_75%)] bg-[length:10px_10px]">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- React/Node -->
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>React / Node.js</span>
+                                    <span class="text-xs text-circuit-blue">[85%]</span>
+                                </div>
+                                <div class="h-4 bg-gray-900 border border-gray-700 relative overflow-hidden">
+                                    <div class="skill-bar h-full bg-circuit-blue shadow-[0_0_10px_#00f3ff] w-0 relative transition-all duration-1000 ease-out"
+                                        data-width="85%">
+                                        <div
+                                            class="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.3)_50%,transparent_75%)] bg-[length:10px_10px]">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Network Sub-panel -->
+                    <div class="mt-8 pt-6 border-t border-gray-800">
+                        <h4 class="text-sm font-bold text-neon-green mb-4 flex items-center gap-2">
+                            <span class="relative flex h-2 w-2">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-neon-green"></span>
+                            </span>
+                            NETWORK_INTERLINK_ESTABLISHED
+                        </h4>
+                        <div class="grid grid-cols-2 gap-4 text-[10px] font-mono">
+                            <div>
+                                <p class="text-gray-500">DNS_1:</p>
+                                <p class="text-circuit-blue">8.8.8.8</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">DNS_2:</p>
+                                <p class="text-circuit-blue">4.2.2.2</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">DHCP_SRV:</p>
+                                <p>192.168.1.1</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">SIGNAL_STR:</p>
+                                <p class="text-neon-green animate-pulse">EXCELLENT [-42dBm]</p>
+                            </div>
+                            <div class="col-span-2 pt-2 border-t border-gray-800/50 mt-1">
+                                <p class="text-gray-500">MOB_UPLINK (SCAN_TO_VIEW):</p>
+                                <p class="text-circuit-blue text-xs">http://192.168.1.6</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section: Mounted Drives -->
+        <section id="projects" class="mb-24 md:mb-32 hidden-section">
+            <h2
+                class="text-2xl md:text-4xl text-circuit-blue mb-8 md:mb-12 border-b border-circuit-blue/30 pb-2 w-fit scroll-trigger-effect">
+                <span class="text-neon-green">></span> MOUNTED_DRIVES (PROJECTS)
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Project 1 -->
+                <div
+                    class="group circuit-border p-6 bg-card-bg relative hover:-translate-y-2 transition-transform duration-300 border-shutdown-hover">
+                    <div
+                        class="absolute -top-3 left-4 bg-dark-bg px-2 border border-neon-green text-xs font-bold text-neon-green">
+                        DRIVE_C:
+                    </div>
+                    <div
+                        class="h-40 bg-gray-900 mb-4 border border-gray-700 flex items-center justify-center overflow-hidden">
+                        <!-- Simulate Folder Icon -->
+                        <div class="text-6xl text-gray-700 group-hover:text-neon-green transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                                    d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">E-Commerce_App.exe</h3>
+                    <p class="text-gray-400 text-sm mb-4 font-mono">Full stack shopping platform with cart logic and
+                        payment gateway.</p>
+                    <div class="flex gap-2 mb-4 text-xs font-mono text-circuit-blue">
+                        <span class="border border-circuit-blue/30 px-1">REACT</span>
+                        <span class="border border-circuit-blue/30 px-1">NODE</span>
+                    </div>
+                    <a href="#"
+                        class="block w-full text-center py-2 bg-gray-900 border border-gray-700 hover:bg-neon-green hover:text-black transition-colors font-bold text-sm">
+                        [EXECUTE]
+                    </a>
+                </div>
+
+                <!-- Project 2 -->
+                <div
+                    class="group circuit-border p-6 bg-card-bg relative hover:-translate-y-2 transition-transform duration-300 border-shutdown-hover">
+                    <div
+                        class="absolute -top-3 left-4 bg-dark-bg px-2 border border-neon-green text-xs font-bold text-neon-green">
+                        DRIVE_D:
+                    </div>
+                    <div class="h-40 bg-gray-900 mb-4 border border-gray-700 flex items-center justify-center">
+                        <div class="text-6xl text-gray-700 group-hover:text-amber-500 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Task_Manager_v1</h3>
+                    <p class="text-gray-400 text-sm mb-4 font-mono">Productivity tool for tracking daily operations
+                        and
+                        memory usage.</p>
+                    <div class="flex gap-2 mb-4 text-xs font-mono text-circuit-blue">
+                        <span class="border border-circuit-blue/30 px-1">JS</span>
+                        <span class="border border-circuit-blue/30 px-1">LOCAL_STORAGE</span>
+                    </div>
+                    <a href="#"
+                        class="block w-full text-center py-2 bg-gray-900 border border-gray-700 hover:bg-amber-500 hover:text-black transition-colors font-bold text-sm">
+                        [EXECUTE]
+                    </a>
+                </div>
+
+                <!-- Project 3 -->
+                <div
+                    class="group circuit-border p-6 bg-card-bg relative hover:-translate-y-2 transition-transform duration-300 border-shutdown-hover">
+                    <div
+                        class="absolute -top-3 left-4 bg-dark-bg px-2 border border-neon-green text-xs font-bold text-neon-green">
+                        DRIVE_E:
+                    </div>
+                    <div class="h-40 bg-gray-900 mb-4 border border-gray-700 flex items-center justify-center">
+                        <div class="text-6xl text-gray-700 group-hover:text-circuit-blue transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Portfolio_Template</h3>
+                    <p class="text-gray-400 text-sm mb-4 font-mono">Responsive template with dark mode and lazy
+                        loading
+                        animations.</p>
+                    <div class="flex gap-2 mb-4 text-xs font-mono text-circuit-blue">
+                        <span class="border border-circuit-blue/30 px-1">HTML</span>
+                        <span class="border border-circuit-blue/30 px-1">TAILWIND</span>
+                    </div>
+                    <a href="#"
+                        class="block w-full text-center py-2 bg-gray-900 border border-gray-700 hover:bg-circuit-blue hover:text-black transition-colors font-bold text-sm">
+                        [EXECUTE]
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section: I/O Ports -->
+        <section id="contact" class="mb-16 md:mb-24 hidden-section">
+            <h2
+                class="text-2xl md:text-4xl text-circuit-blue mb-8 md:mb-12 border-b border-circuit-blue/30 pb-2 w-fit scroll-trigger-effect">
+                <span class="text-neon-green">></span> I/O_PORTS (CONTACT)
+            </h2>
+
+            <div class="circuit-border p-5 md:p-12 rounded bg-card-bg max-w-4xl mx-auto border-shutdown-hover">
+                <div class="text-center mb-6 md:mb-8">
+                    <p class="text-lg md:text-xl font-mono mb-2">ESTABLISH_CONNECTION?</p>
+                    <p class="text-gray-400 text-sm">Send a packet to the server.</p>
+                </div>
+
+                <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="space-y-6"
+                    autocomplete="off">
+                    <!-- Web3Forms Access Key -->
+                    <input type="hidden" name="access_key" value="034d8e73-4881-4cd0-9055-c67ace040e25">
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-neon-green mb-1 ml-1">PROTOCOL_ID (NAME)
+                                <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" id="contact-name" required
+                                class="w-full bg-black border border-gray-700 p-3 text-neon-green focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all font-mono"
+                                placeholder="User_1">
+                            <span class="text-red-500 text-xs hidden" id="name-error"></span>
+                        </div>
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-neon-green mb-1 ml-1">SOURCE_ADDRESS (EMAIL)
+                                <span class="text-red-500">*</span></label>
+                            <input type="email" name="email" id="contact-email" required
+                                class="w-full bg-black border border-gray-700 p-3 text-neon-green focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all font-mono"
+                                placeholder="packet@domain.com">
+                            <span class="text-red-500 text-xs hidden" id="email-error"></span>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-neon-green mb-1 ml-1">MOBILE_HANDLE
+                                (PHONE)</label>
+                            <input type="tel" name="phone" id="contact-phone"
+                                class="w-full bg-black border border-gray-700 p-3 text-neon-green focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all font-mono"
+                                placeholder="+91-XXXXXXXXXX">
+                            <span class="text-red-500 text-xs hidden" id="phone-error"></span>
+                        </div>
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-neon-green mb-1 ml-1">GEO_ZONE
+                                (CITY/STATE)</label>
+                            <input type="text" name="location" id="contact-location"
+                                class="w-full bg-black border border-gray-700 p-3 text-neon-green focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all font-mono"
+                                placeholder="New Delhi, India">
+                            <span class="text-red-500 text-xs hidden" id="location-error"></span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-neon-green mb-1 ml-1">PAYLOAD (MESSAGE) <span
+                                class="text-red-500">*</span></label>
+                        <textarea name="message" id="contact-message" rows="4" required
+                            class="w-full bg-black border border-gray-700 p-3 text-neon-green focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all font-mono text-sm"
+                            placeholder="Enter command line parameters..."></textarea>
+                        <span class="text-red-500 text-xs hidden" id="message-error"></span>
+                    </div>
+                    <button type="submit"
+                        class="w-full py-4 bg-neon-green/10 border border-neon-green text-neon-green font-bold hover:bg-neon-green hover:text-black transition-all hover:shadow-[0_0_20px_#39ff14] relative overflow-hidden group">
+                        <span class="relative z-10">[TRANSMIT_DATA]</span>
+                        <div
+                            class="absolute inset-0 bg-neon-green transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left">
+                        </div>
+                    </button>
+                    <!-- Success Message Container -->
+                    <div id="form-success"
+                        class="hidden text-center p-4 border border-neon-green bg-neon-green/10 mt-4">
+                        <p class="text-neon-green font-bold text-xl glitch" data-text="CONNECTION_ESTABLISHED">
+                            CONNECTION_ESTABLISHED</p>
+                        <p class="text-sm mt-2 font-mono">Packet transmission successful. Uplink secure.</p>
+                    </div>
+                </form>
+
+                <div class="mt-12 flex justify-center gap-6 md:gap-8 text-2xl flex-wrap">
+                    <a href="#" class="hover:text-circuit-blue hover:scale-110 transition-transform" title="GitHub">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                        </svg>
+                    </a>
+                    <a href="#" class="hover:text-circuit-blue hover:scale-110 transition-transform" title="LinkedIn">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                        </svg>
+                    </a>
+                    <a href="#" class="hover:text-circuit-blue hover:scale-110 transition-transform" title="Instagram">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                        </svg>
+                    </a>
+                    <a href="#" class="hover:text-circuit-blue hover:scale-110 transition-transform"
+                        title="X (Twitter)">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                    </a>
+                    <a href="#" class="hover:text-circuit-blue hover:scale-110 transition-transform" title="Facebook">
+                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-600 text-xs font-mono pb-8">
+            <p>SYSTEM_SHUTDOWN_PENDING...</p>
+            <p>&copy; 2024 DEV_PORTFOLIO. ALL RIGHTS RESERVED.</p>
+        </footer>
+
+    </main><!-- End main-content -->
+
+    <!-- AI Chatbot Interface -->
+    <div id="ai-chat-container" class="fixed bottom-6 right-6 z-[100] font-mono">
+        <!-- Floating Chat Toggle Button -->
+        <button id="chat-toggle"
+            class="w-16 h-16 bg-black/80 border-2 border-neon-green rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.8)] transition-all group overflow-hidden">
+            <svg id="chat-icon" xmlns="http://www.w3.org/2000/svg"
+                class="h-8 w-8 text-neon-green group-hover:scale-110 transition-transform" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <svg id="chat-close" xmlns="http://www.w3.org/2000/svg"
+                class="h-8 w-8 text-neon-green hidden group-hover:rotate-90 transition-transform" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <div class="absolute inset-0 bg-neon-green/5 animate-pulse"></div>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window"
+            class="absolute bottom-20 right-0 w-[320px] md:w-[400px] h-[500px] bg-black/95 border-2 border-neon-green rounded-lg shadow-[0_0_50px_rgba(0,0,0,1)] flex flex-col scale-0 opacity-0 origin-bottom-right transition-all duration-300 pointer-events-none backdrop-blur-xl">
+            <!-- Chat Header -->
+            <div class="p-3 border-b border-neon-green/30 flex justify-between items-center bg-neon-green/10">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-neon-green animate-ping"></span>
+                    <span class="text-xs font-bold text-neon-green tracking-widest">KEVIN_CORE_v1.5</span>
+                </div>
+                <div class="text-[10px] text-circuit-blue">STATUS: ONLINE</div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-messages"
+                class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-neon-green">
+                <div
+                    class="ai-msg bg-neon-green/5 border border-neon-green/20 p-3 rounded text-xs text-gray-300 leading-relaxed">
+                    <span class="text-neon-green font-bold block mb-1">> SYSTEM_INITIALIZED</span>
+                    Hello. I am Kevin, the AI advisor for this terminal. How can I assist you with project data or
+                    developer specs?
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 border-t border-neon-green/30">
+                <form id="chat-form" class="relative">
+                    <input type="text" id="chat-input"
+                        class="w-full bg-black/50 border border-gray-700 p-3 pr-12 text-neon-green text-xs focus:border-neon-green focus:shadow-[0_0_10px_#39ff14] outline-none transition-all rounded"
+                        placeholder="Type command..." autocomplete="off">
+                    <button type="submit"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 text-neon-green hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    </body>
+
+</html>

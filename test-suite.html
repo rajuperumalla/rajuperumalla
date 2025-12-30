@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #39ff14;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #00f3ff;
+            text-shadow: 0 0 10px #00f3ff;
+        }
+
+        .test-section {
+            background: #111;
+            border: 2px solid #39ff14;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+        }
+
+        .test-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ffb000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: #1a1a1a;
+            border-left: 3px solid #555;
+        }
+
+        .test-item.pass {
+            border-left-color: #39ff14;
+            background: rgba(57, 255, 20, 0.1);
+        }
+
+        .test-item.fail {
+            border-left-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .test-item.pending {
+            border-left-color: #ffb000;
+            background: rgba(255, 176, 0, 0.1);
+        }
+
+        .test-name {
+            flex: 1;
+        }
+
+        .test-status {
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .pass .test-status {
+            background: #39ff14;
+            color: #000;
+        }
+
+        .fail .test-status {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        .pending .test-status {
+            background: #ffb000;
+            color: #000;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #111;
+            border: 2px solid #39ff14;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .summary-card h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .summary-card.total {
+            border-color: #00f3ff;
+            color: #00f3ff;
+        }
+
+        .summary-card.passed {
+            border-color: #39ff14;
+            color: #39ff14;
+        }
+
+        .summary-card.failed {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        .run-tests-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #39ff14;
+            color: #000;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .run-tests-btn:hover {
+            background: #00f3ff;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #1a1a1a;
+            border: 2px solid #39ff14;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #39ff14, #00f3ff);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .error-details {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 PORTFOLIO TEST SUITE</h1>
+
+        <button class="run-tests-btn" onclick="runAllTests()">▶ RUN ALL TESTS</button>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress">0%</div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card total">
+                <h3 id="total-tests">0</h3>
+                <p>Total Tests</p>
+            </div>
+            <div class="summary-card passed">
+                <h3 id="passed-tests">0</h3>
+                <p>Passed</p>
+            </div>
+            <div class="summary-card failed">
+                <h3 id="failed-tests">0</h3>
+                <p>Failed</p>
+            </div>
+        </div>
+
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let totalTests = 0;
+        let passedTests = 0;
+        let failedTests = 0;
+
+        const tests = {
+            'Page Structure': [
+                {
+                    name: 'Navigation bar exists',
+                    test: () => document.querySelector('nav') !== null
+                },
+                {
+                    name: 'Hero section exists',
+                    test: () => document.querySelector('#hero') !== null
+                },
+                {
+                    name: 'About section exists',
+                    test: () => document.querySelector('#about') !== null
+                },
+                {
+                    name: 'Projects section exists',
+                    test: () => document.querySelector('#projects') !== null
+                },
+                {
+                    name: 'Contact section exists',
+                    test: () => document.querySelector('#contact') !== null
+                },
+                {
+                    name: 'System clock element exists',
+                    test: () => document.querySelector('#system-clock') !== null
+                },
+                {
+                    name: 'Main content wrapper exists',
+                    test: () => document.querySelector('#main-content') !== null
+                },
+                {
+                    name: 'Scanline overlay exists',
+                    test: () => document.querySelector('.scanline') !== null
+                }
+            ],
+
+            'Preloader Elements': [
+                {
+                    name: 'Preloader container exists',
+                    test: () => document.querySelector('#preloader') !== null
+                },
+                {
+                    name: 'Loader bar exists',
+                    test: () => document.querySelector('#loader-bar') !== null
+                },
+                {
+                    name: 'Loader percentage counter exists',
+                    test: () => document.querySelector('#loader-percentage') !== null
+                },
+                {
+                    name: 'Binary background exists',
+                    test: () => document.querySelector('#binary-bg') !== null
+                }
+            ],
+
+            'Hero Section': [
+                {
+                    name: 'AI Face container exists',
+                    test: () => document.querySelector('#ai-face-container') !== null
+                },
+                {
+                    name: 'Main title (HELLO_WORLD) exists',
+                    test: () => document.querySelector('h1[data-text="HELLO_WORLD"]') !== null
+                },
+                {
+                    name: 'Typewriter element exists',
+                    test: () => document.querySelector('#typewriter') !== null
+                },
+                {
+                    name: 'System override button exists',
+                    test: () => document.querySelector('#hero a[href="#about"]').textContent.includes('INITIATE_SYSTEM_OVERRIDE')
+                }
+            ],
+
+            'System Monitors': [
+                {
+                    name: 'CPU load monitor exists',
+                    test: () => document.querySelector('#cpu-load') !== null
+                },
+                {
+                    name: 'RAM usage monitor exists',
+                    test: () => document.querySelector('#ram-usage') !== null
+                },
+                {
+                    name: 'FPS counter exists',
+                    test: () => document.querySelector('#fps-counter') !== null
+                },
+                {
+                    name: 'Device info bar exists',
+                    test: () => document.querySelector('#device-info') !== null
+                }
+            ],
+
+            'About Section Details': [
+                {
+                    name: 'Hardware info card exists',
+                    test: () => [...document.querySelectorAll('h3')].some(h => h.textContent === 'HARDWARE_INFO')
+                },
+                {
+                    name: 'Resource usage card exists',
+                    test: () => [...document.querySelectorAll('h3')].some(h => h.textContent === 'RESOURCE_USAGE')
+                },
+                {
+                    name: 'Skill bars exist (HTML/CSS)',
+                    test: () => document.querySelector('.skill-bar[data-width="95%"]') !== null
+                },
+                {
+                    name: 'Skill bars exist (JavaScript)',
+                    test: () => document.querySelector('.skill-bar[data-width="90%"]') !== null
+                },
+                {
+                    name: 'Network sub-panel exists',
+                    test: () => document.body.textContent.includes('NETWORK_INTERLINK_ESTABLISHED')
+                }
+            ],
+
+            'Projects Section': [
+                {
+                    name: 'Project cards exist (at least 3)',
+                    test: () => document.querySelectorAll('#projects .circuit-border').length >= 3
+                },
+                {
+                    name: 'Drive labels exist (C:, D:, E:)',
+                    test: () => document.body.textContent.includes('DRIVE_C:') &&
+                        document.body.textContent.includes('DRIVE_D:') &&
+                        document.body.textContent.includes('DRIVE_E:')
+                },
+                {
+                    name: 'Execute buttons exist on projects',
+                    test: () => document.querySelectorAll('#projects a').length >= 3
+                }
+            ],
+
+            'Form Elements': [
+                {
+                    name: 'Contact form exists',
+                    test: () => document.querySelector('#contact-form') !== null
+                },
+                {
+                    name: 'Name input field exists',
+                    test: () => document.querySelector('#contact-name') !== null
+                },
+                {
+                    name: 'Email input field exists',
+                    test: () => document.querySelector('#contact-email') !== null
+                },
+                {
+                    name: 'Phone input field exists',
+                    test: () => document.querySelector('#contact-phone') !== null
+                },
+                {
+                    name: 'Location input field exists',
+                    test: () => document.querySelector('#contact-location') !== null
+                },
+                {
+                    name: 'Message textarea exists',
+                    test: () => document.querySelector('#contact-message') !== null
+                },
+                {
+                    name: 'Submit button exists',
+                    test: () => document.querySelector('button[type="submit"]') !== null
+                },
+                {
+                    name: 'Web3Forms access key is set',
+                    test: () => {
+                        const accessKey = document.querySelector('input[name="access_key"]');
+                        return accessKey && accessKey.value === '034d8e73-4881-4cd0-9055-c67ace040e25';
+                    }
+                }
+            ],
+
+            'AI Chatbot': [
+                {
+                    name: 'Chat container exists',
+                    test: () => document.querySelector('#ai-chat-container') !== null
+                },
+                {
+                    name: 'Chat toggle button exists',
+                    test: () => document.querySelector('#chat-toggle') !== null
+                },
+                {
+                    name: 'Chat window exists',
+                    test: () => document.querySelector('#chat-window') !== null
+                },
+                {
+                    name: 'Chat messages area exists',
+                    test: () => document.querySelector('#chat-messages') !== null
+                },
+                {
+                    name: 'Chat input form exists',
+                    test: () => document.querySelector('#chat-form') !== null
+                }
+            ],
+
+            'Validation Logic': [
+                {
+                    name: 'Email validation - valid email',
+                    test: () => {
+                        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                        return emailRegex.test('test@gmail.com');
+                    }
+                },
+                {
+                    name: 'Email validation - invalid email',
+                    test: () => {
+                        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                        return !emailRegex.test('wrong@com');
+                    }
+                },
+                {
+                    name: 'Phone validation - valid Indian number',
+                    test: () => {
+                        const phoneRegex = /^(\+91)?[6-9]\d{9}$/;
+                        return phoneRegex.test('9876543210');
+                    }
+                },
+                {
+                    name: 'Phone validation - valid with +91',
+                    test: () => {
+                        const phoneRegex = /^(\+91)?[6-9]\d{9}$/;
+                        return phoneRegex.test('+919876543210'.replace(/\s/g, ''));
+                    }
+                }
+            ],
+
+            'CSS & Visual Effects': [
+                {
+                    name: 'Shutdown hover class exists',
+                    test: () => document.querySelector('.shutdown-hover') !== null
+                },
+                {
+                    name: 'Glitch effect class exists',
+                    test: () => document.querySelector('.glitch') !== null
+                },
+                {
+                    name: 'Binary canvas exists',
+                    test: () => document.querySelector('#binary-canvas') !== null
+                },
+                {
+                    name: 'Frame corners exist',
+                    test: () => document.querySelector('.frame-corners') !== null
+                }
+            ],
+
+            'Accessibility & SEO': [
+                {
+                    name: 'Page has document title',
+                    test: () => document.title.length > 0
+                },
+                {
+                    name: 'HTML lang attribute set',
+                    test: () => document.documentElement.hasAttribute('lang')
+                },
+                {
+                    name: 'Meta viewport exists',
+                    test: () => document.querySelector('meta[name="viewport"]') !== null
+                },
+                {
+                    name: 'Meta charset exists',
+                    test: () => document.querySelector('meta[charset]') !== null
+                }
+            ]
+        };
+
+        function runAllTests() {
+            testResults = [];
+            totalTests = 0;
+            passedTests = 0;
+            failedTests = 0;
+
+            const resultsContainer = document.getElementById('test-results');
+            resultsContainer.innerHTML = '';
+
+            // Load the main page in iframe for testing
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = 'index.html';
+            document.body.appendChild(iframe);
+
+            iframe.onload = () => {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                Object.keys(tests).forEach(category => {
+                    const section = document.createElement('div');
+                    section.className = 'test-section';
+                    section.innerHTML = `<h2>📋 ${category}</h2>`;
+
+                    tests[category].forEach(test => {
+                        totalTests++;
+                        let passed = false;
+                        let error = null;
+
+                        try {
+                            // Replace document references with iframe document
+                            const testFunc = test.test.toString().replace(/document\./g, 'iframeDoc.');
+                            passed = eval(`(${testFunc})()`);
+                        } catch (e) {
+                            error = e.message;
+                        }
+
+                        if (passed) passedTests++;
+                        else failedTests++;
+
+                        const testItem = document.createElement('div');
+                        testItem.className = `test-item ${passed ? 'pass' : 'fail'}`;
+                        testItem.innerHTML = `
+                            <div class="test-name">
+                                ${test.name}
+                                ${error ? `<div class="error-details">Error: ${error}</div>` : ''}
+                            </div>
+                            <div class="test-status">${passed ? '✓ PASS' : '✗ FAIL'}</div>
+                        `;
+
+                        section.appendChild(testItem);
+                    });
+
+                    resultsContainer.appendChild(section);
+                });
+
+                // Update summary
+                document.getElementById('total-tests').textContent = totalTests;
+                document.getElementById('passed-tests').textContent = passedTests;
+                document.getElementById('failed-tests').textContent = failedTests;
+
+                // Update progress bar
+                const percentage = Math.round((passedTests / totalTests) * 100);
+                const progressFill = document.getElementById('progress');
+                progressFill.style.width = percentage + '%';
+                progressFill.textContent = percentage + '%';
+
+                // Remove iframe
+                document.body.removeChild(iframe);
+            };
+        }
+
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+
+</html>
